@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Precision Stop | MiniPay Arena</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #141c33;
+      --accent: #00e676;
+      --accent-dark: #00b25a;
+      --gold: #ffd54f;
+      --danger: #ff5252;
+      --text: #f5f7ff;
+      --muted: #9aa5c4;
+      --border: rgba(255,255,255,0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px;
+    }
+    .brand { font-weight: 800; font-size: 18px; letter-spacing: 0.3px; }
+    .brand span { color: var(--accent); }
+    .wallet-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .wallet-pill.connected { color: var(--accent); border-color: rgba(0,230,118,0.4); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .pool-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+    .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-val { font-size: 17px; font-weight: 800; margin-top: 3px; }
+    .stat-val.green { color: var(--accent); }
+    .stat-val.gold { color: var(--gold); }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #05130b; }
+    .btn-stop {
+      background: var(--danger);
+      color: #fff;
+      font-size: 22px;
+      padding: 26px;
+      letter-spacing: 1px;
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,0.07);
+      color: var(--text);
+      margin-top: 8px;
+      font-size: 14px;
+      padding: 12px;
+    }
+    .timer-display {
+      text-align: center;
+      padding: 28px 10px;
+      border-radius: 14px;
+      background: rgba(0,0,0,0.28);
+      margin: 14px 0;
+    }
+    .target-text { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+    .target-num { font-size: 38px; font-weight: 900; color: var(--gold); margin: 4px 0 12px; }
+    .live-clock {
+      font-size: 46px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      min-height: 54px;
+      transition: opacity 0.35s ease;
+    }
+    .blind { opacity: 0.08; }
+    .round-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(0,230,118,0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .round-results {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .round-pill {
+      flex: 1;
+      text-align: center;
+      background: rgba(255,255,255,0.04);
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .round-pill strong { display: block; color: var(--text); font-size: 14px; margin-top: 2px; }
+    .lb-title { font-size: 13px; font-weight: 700; color: var(--muted); margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 5px;
+      background: rgba(255,255,255,0.03);
+    }
+    .lb-row.me { background: rgba(0,230,118,0.14); border: 1px solid rgba(0,230,118,0.45); font-weight: 700; }
+    .lb-rank { width: 28px; color: var(--gold); font-weight: 800; }
+    .lb-name { flex: 1; }
+    .lb-score { font-variant-numeric: tabular-nums; margin-right: 10px; }
+    .lb-prize { color: var(--accent); font-weight: 700; min-width: 44px; text-align: right; }
+    .hidden { display: none; }
+    .note { font-size: 11px; color: var(--muted); text-align: center; margin-top: 10px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">PRECISION<span>STOP</span></div>
+      <div id="walletPill" class="wallet-pill">Checking Wallet…</div>
+    </div>
+
+    <!-- LOBBY VIEW -->
+    <div id="lobbyView" class="card">
+      <div class="pool-grid">
+        <div class="stat-box">
+          <div class="stat-label">Entry Fee</div>
+          <div class="stat-val">$0.10</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Prize Pool (85%)</div>
+          <div class="stat-val green" id="prizePoolVal">$4.25</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Room Fee (15%)</div>
+          <div class="stat-val gold" id="houseFeeVal">$0.75</div>
+        </div>
+      </div>
+
+      <p style="font-size:13px; color:var(--muted); margin:0 0 14px; line-height:1.45;">
+        3 blind-timer rounds. The clock <strong>fades after 2 seconds</strong>. Tap STOP at the exact target time. Lowest total millisecond error wins.
+      </p>
+
+      <button class="btn btn-primary" onclick="enterTournament()">Enter Room ($0.10 Demo)</button>
+      <div class="note">Simulated mode: no real funds deducted yet. Top 10 of 50 players split the $4.25 pool automatically in live mode.</div>
+    </div>
+
+    <!-- GAME VIEW -->
+    <div id="gameView" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="round-badge" id="roundBadge">Round 1 of 3</span>
+        <span style="font-size:12px; color:var(--muted);" id="statusHint">Ready?</span>
+      </div>
+
+      <div class="timer-display">
+        <div class="target-text">Target Time</div>
+        <div class="target-num" id="targetNum">5.00s</div>
+        <div class="live-clock" id="liveClock">0.00s</div>
+      </div>
+
+      <button id="actionBtn" class="btn btn-primary" onclick="handleAction()">START ROUND</button>
+
+      <div class="round-results">
+        <div class="round-pill">R1 Error<strong id="r1Err">—</strong></div>
+        <div class="round-pill">R2 Error<strong id="r2Err">—</strong></div>
+        <div class="round-pill">R3 Error<strong id="r3Err">—</strong></div>
+      </div>
+    </div>
+
+    <!-- RESULT VIEW -->
+    <div id="resultView" class="card hidden" style="text-align:center;">
+      <div class="target-text">Your 3-Round Total Error</div>
+      <div class="target-num" id="totalErrorVal" style="color:var(--accent);">0.000s</div>
+      <div id="rankFeedback" style="font-size:14px; margin-bottom:14px;"></div>
+      <button class="btn btn-primary" onclick="enterTournament()">Play Again ($0.10 Demo)</button>
+      <button class="btn btn-secondary" onclick="showLobby()">Back to Room Lobby</button>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div class="card">
+      <div class="lb-title">Daily Room #104 — Top Payouts (50 Players)</div>
+      <div id="leaderboardList"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- MiniPay Wallet Detection ---
+    async function detectMiniPay() {
+      const pill = document.getElementById("walletPill");
+      if (window.ethereum && window.ethereum.isMiniPay) {
+        try {
+          const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+          const addr = accounts[0];
+          pill.textContent = "MiniPay: " + addr.slice(0, 6) + "…" + addr.slice(-4);
+          pill.classList.add("connected");
+        } catch (e) {
+          pill.textContent = "MiniPay Detected";
+          pill.classList.add("connected");
+        }
+      } else {
+        pill.textContent = "Browser Demo Mode";
+      }
+    }
+    detectMiniPay();
+
+    // --- Game State ---
+    const TOTAL_ROUNDS = 3;
+    let round = 1;
+    let targetSec = 0;
+    let startTime = 0;
+    let timerInterval = null;
+    let isRunning = false;
+    let errorsMs = [];
+
+    // Mock Room Leaderboard (50 players, Top 10 paid)
+    let leaderboard = [
+      { name: "0x8a3…f12", err: 0.118, prize: "$1.20" },
+      { name: "0x41c…90b", err: 0.164, prize: "$0.80" },
+      { name: "0x9d2…e44", err: 0.219, prize: "$0.60" },
+      { name: "0x17e…c01", err: 0.285, prize: "$0.40" },
+      { name: "0xb55…2aa", err: 0.340, prize: "$0.30" },
+      { name: "0x62f…7d9", err: 0.412, prize: "$0.25" },
+      { name: "0x30a…11f", err: 0.509, prize: "$0.20" },
+      { name: "0xe11…88c", err: 0.625, prize: "$0.20" },
+      { name: "0x7c4…5b0", err: 0.740, prize: "$0.15" },
+      { name: "0x2f8…09d", err: 0.890, prize: "$0.15" }
+    ];
+
+    function renderLeaderboard(myErr = null) {
+      const list = document.getElementById("leaderboardList");
+      let rows = [...leaderboard];
+      if (myErr !== null) {
+        rows = rows.filter(r => !r.me);
+        rows.push({ name: "YOU (Demo)", err: myErr, prize: "—", me: true });
+        rows.sort((a, b) => a.err - b.err);
+        const prizes = ["$1.20","$0.80","$0.60","$0.40","$0.30","$0.25","$0.20","$0.20","$0.15","$0.15"];
+        rows = rows.slice(0, 10).map((r, i) => ({ ...r, prize: prizes[i] }));
+      }
+      list.innerHTML = rows.map((r, i) => `
+        <div class="lb-row ${r.me ? "me" : ""}">
+          <div class="lb-rank">#${i + 1}</div>
+          <div class="lb-name">${r.name}</div>
+          <div class="lb-score">${r.err.toFixed(3)}s off</div>
+          <div class="lb-prize">${r.prize}</div>
+        </div>
+      `).join("");
+    }
+    renderLeaderboard();
+
+    function showLobby() {
+      document.getElementById("lobbyView").classList.remove("hidden");
+      document.getElementById("gameView").classList.add("hidden");
+      document.getElementById("resultView").classList.add("hidden");
+    }
+
+    function enterTournament() {
+      round = 1;
+      errorsMs = [];
+      ["r1Err", "r2Err", "r3Err"].forEach(id => document.getElementById(id).textContent = "—");
+      document.getElementById("lobbyView").classList.add("hidden");
+      document.getElementById("resultView").classList.add("hidden");
+      document.getElementById("gameView").classList.remove("hidden");
+      setupRound();
+    }
+
+    function setupRound() {
+      isRunning = false;
+      clearInterval(timerInterval);
+      targetSec = +(Math.random() * 4 + 4).toFixed(2); // 4.00s to 8.00s
+      document.getElementById("roundBadge").textContent = `Round ${round} of ${TOTAL_ROUNDS}`;
+      document.getElementById("targetNum").textContent = `${targetSec.toFixed(2)}s`;
+      const clock = document.getElementById("liveClock");
+      clock.textContent = "0.00s";
+      clock.classList.remove("blind");
+      document.getElementById("statusHint").textContent = "Clock fades at 2.00s";
+      const btn = document.getElementById("actionBtn");
+      btn.textContent = "START ROUND";
+      btn.className = "btn btn-primary";
+    }
+
+    function handleAction() {
+      const btn = document.getElementById("actionBtn");
+      const clock = document.getElementById("liveClock");
+      if (!isRunning) {
+        isRunning = true;
+        startTime = performance.now();
+        btn.textContent = "STOP!";
+        btn.className = "btn btn-stop";
+        document.getElementById("statusHint").textContent = "Count in your head…";
+        timerInterval = setInterval(() => {
+          const elapsed = (performance.now() - startTime) / 1000;
+          clock.textContent = elapsed.toFixed(2) + "s";
+          if (elapsed >= 2.0) {
+            clock.classList.add("blind");
+            document.getElementById("statusHint").textContent = "BLIND MODE — Tap STOP!";
+          }
+        }, 30);
+      } else {
+        clearInterval(timerInterval);
+        isRunning = false;
+        const elapsed = (performance.now() - startTime) / 1000;
+        const err = Math.abs(elapsed - targetSec);
+        errorsMs.push(err);
+
+        clock.classList.remove("blind");
+        clock.textContent = elapsed.toFixed(3) + "s";
+        document.getElementById(`r${round}Err`).textContent = `${err.toFixed(3)}s`;
+
+        if (round < TOTAL_ROUNDS) {
+          round++;
+          btn.disabled = true;
+          document.getElementById("statusHint").textContent = `Off by ${err.toFixed(3)}s! Next round…`;
+          setTimeout(() => {
+            btn.disabled = false;
+            setupRound();
+          }, 1200);
+        } else {
+          setTimeout(finishGame, 900);
+        }
+      }
+    }
+
+    function finishGame() {
+      const total = errorsMs.reduce((a, b) => a + b, 0);
+      document.getElementById("gameView").classList.add("hidden");
+      document.getElementById("resultView").classList.remove("hidden");
+      document.getElementById("totalErrorVal").textContent = `${total.toFixed(3)}s`;
+
+      renderLeaderboard(total);
+      const madeTop10 = total <= 0.890;
+      document.getElementById("rankFeedback").textContent = madeTop10
+        ? "Nice! You placed inside the Top 10 payout zone."
+        : "Just outside Top 10 — tighten your rhythm and try again.";
+    }
+  </script>
+</body>
+</html>
